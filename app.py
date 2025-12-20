@@ -76,10 +76,17 @@ if st.session_state.current_user is None:
             success, msg = signup(username, password)
         else:
             success, msg = login(username, password)
+
         if success:
             st.success(msg)
+            # Immediately rerun to show main app
+            st.experimental_rerun()
         else:
             st.error(msg)
+
+# -----------------------------------------------------
+# MAIN APP (after login)
+# -----------------------------------------------------
 else:
     st.success(f"Logged in as **{st.session_state.current_user}**")
 

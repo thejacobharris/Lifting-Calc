@@ -58,7 +58,7 @@ def get_lifter(name):
 
 st.set_page_config(page_title="Bench Press 1RM Calculator", layout="centered")
 
-st.title("🏋️ Bench Press 1RM Calculator")
+st.title("Bench Press 1RM Calculator")
 st.write(
     "Estimate your one-rep max (1RM) using the Epley formula, "
     "with optional personalization based on your real max."

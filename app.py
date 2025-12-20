@@ -67,7 +67,7 @@ st.write(
 st.divider()
 
 # --- User Inputs ---
-name = st.text_input("name")
+name = st.text_input("Name")
 
 weight = st.number_input(
     "Weight lifted (lbs)",

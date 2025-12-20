@@ -9,6 +9,9 @@ if "users" not in st.session_state:
 if "current_user" not in st.session_state:
     st.session_state.current_user = None
 
+if "login_attempted" not in st.session_state:
+    st.session_state.login_attempted = False
+
 # =====================================================
 # HELPER FUNCTIONS
 # =====================================================
@@ -28,7 +31,6 @@ def login(username, password):
         return False, "Username does not exist!"
     if user["password"] != password:
         return False, "Incorrect password!"
-    st.session_state.current_user = username
     return True, f"Welcome back, {username}!"
 
 def get_current_user_data():
@@ -63,38 +65,44 @@ st.write(
 )
 st.divider()
 
-# -----------------------------------------------------
-# LOGIN / SIGNUP TABS
-# -----------------------------------------------------
+# =====================================================
+# LOGIN / SIGNUP
+# =====================================================
 if st.session_state.current_user is None:
     tab = st.radio("Select", ["Login", "Sign Up"])
     username = st.text_input("Username", key="user_input")
     password = st.text_input("Password", type="password", key="pass_input")
 
     if st.button("Submit"):
+        st.session_state.login_attempted = True
+
+    if st.session_state.login_attempted:
+        st.session_state.login_attempted = False  # reset flag
+
         if tab == "Sign Up":
             success, msg = signup(username, password)
+            if success:
+                st.session_state.current_user = username
+                st.success(msg)
+            else:
+                st.error(msg)
         else:
             success, msg = login(username, password)
+            if success:
+                st.session_state.current_user = username
+                st.success(msg)
+            else:
+                st.error(msg)
 
-        if success:
-            st.success(msg)
-            # Immediately rerun to show main app
-            st.experimental_rerun()
-        else:
-            st.error(msg)
-
-# -----------------------------------------------------
+# =====================================================
 # MAIN APP (after login)
-# -----------------------------------------------------
-else:
+# =====================================================
+if st.session_state.current_user is not None:
     st.success(f"Logged in as **{st.session_state.current_user}**")
 
     user_data = get_current_user_data()
 
-    # -------------------------------------------------
-    # 1RM Input
-    # -------------------------------------------------
+    st.subheader("Enter your lift data")
     weight = st.number_input("Weight lifted (lbs)", min_value=0.0, step=5.0)
     reps = st.number_input("Reps performed", min_value=0, step=1)
     true_max = st.number_input(
@@ -115,7 +123,7 @@ else:
                 calibrate_user(user_data, weight, reps, true_max)
                 st.info("Personal adjustment updated based on your true max.")
 
-            # Show history
+            # Show lift history
             if user_data["history"]:
                 st.subheader("📈 Your Lift History")
                 for entry in user_data["history"]:
